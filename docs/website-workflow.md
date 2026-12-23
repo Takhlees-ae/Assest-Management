@@ -5,9 +5,9 @@
 ```mermaid
 flowchart TD
     Start["Open portal"] --> SignIn["Sign in"]
-    SignIn -->|Forgot password| Recovery["Request password reset"]
-    Recovery -->|Email link| Reset["Set a new password"]
-    Reset --> SignIn
+    SignIn -->|Forgot password| Support["Contact an internal administrator"]
+    Admin -->|Reset user password| SupportReset["Set a replacement password"]
+    SupportReset --> SignIn
     SignIn -->|Credentials accepted| Change{"Password change required?"}
     Change -->|Yes| Update["Change password"]
     Change -->|No| Home["Asset dashboard"]
@@ -33,5 +33,4 @@ flowchart LR
     Access --> Services["Authentication and asset services"]
     Access -->|Store sessions| DB[("PostgreSQL")]
     Services -->|Users, assets and audit records| DB
-    Services -->|Password recovery| SMTP["SMTP server"]
 ```

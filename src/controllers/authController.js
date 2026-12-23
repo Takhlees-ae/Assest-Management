@@ -107,31 +107,6 @@ class AuthController {
     return res.json({ success: true, message: 'Password updated successfully' });
   }
 
-  async forgotPassword(req, res) {
-    const { email } = req.body;
-    const forwardedProto = (req.get('x-forwarded-proto') || req.protocol || 'https').split(',')[0].trim();
-    const resetBaseUrl = process.env.PUBLIC_BASE_URL || `${forwardedProto}://${req.get('host')}`;
-
-    const result = await authService.requestPasswordReset(email, resetBaseUrl);
-    if (!result.success) {
-      return res.status(500).json(result);
-    }
-
-    return res.json(result);
-  }
-
-  async resetPassword(req, res) {
-    const { token, newPassword } = req.body;
-    const result = await authService.resetPassword(token, newPassword);
-
-    if (!result.success) {
-      const isTokenIssue = result.error === 'Invalid or expired reset token' || result.error === 'Reset token is required';
-      return res.status(isTokenIssue ? 400 : 500).json(result);
-    }
-
-    return res.json(result);
-  }
-
   // Check authentication status
   checkAuth(req, res) {
     if (req.session && req.session.user) {

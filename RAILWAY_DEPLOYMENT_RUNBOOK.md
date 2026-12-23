@@ -56,7 +56,6 @@ named `Postgres`.
 
 | Variable Group | Needed For |
 |---|---|
-| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS` | Password reset email flow |
 | `GOOGLE_*` / `MICROSOFT_*` / `GITHUB_*` | OAuth providers |
 
 If OAuth variables are not configured, do not expose OAuth login buttons in production UI.

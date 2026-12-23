@@ -1,8 +1,6 @@
 const bcrypt = require('bcrypt');
-const crypto = require('crypto');
 const pool = require('../config/database');
 const logger = require('../config/logger');
-const emailTransporter = require('../config/email');
 
 class AuthService {
   isStrongPassword(password) {
@@ -171,21 +169,6 @@ class AuthService {
 
       logger.info(`Password updated in database for user ID: ${userId}`, { rowsAffected: updateResult.rowCount });
 
-      // Now try to clear reset tokens if they exist
-      try {
-        await pool.query(
-          `UPDATE users
-           SET reset_password_token_hash = NULL,
-               reset_password_expires_at = NULL
-           WHERE id = $1`,
-          [userId]
-        );
-        logger.info(`Reset tokens cleared for user ID: ${userId}`);
-      } catch (tokenError) {
-        logger.warn(`Could not clear reset tokens for user ID: ${userId}`, { error: tokenError.message });
-        // Non-critical, continue
-      }
-
       logger.info(`Password changed successfully for user ID: ${userId}`);
       return { success: true, message: 'Password updated successfully' };
     } catch (error) {
@@ -197,124 +180,6 @@ class AuthService {
         stack: error.stack 
       });
       return { success: false, error: 'Failed to change password - please try again or contact support' };
-    }
-  }
-
-  async requestPasswordReset(email, resetUrlBase) {
-    try {
-      const normalizedEmail = this.normalizeText(email);
-      if (!normalizedEmail) {
-        return { success: true, message: 'If your email exists, a reset link has been sent.' };
-      }
-
-      const userResult = await pool.query(
-        'SELECT id, username, email FROM users WHERE lower(email) = lower($1) LIMIT 1',
-        [normalizedEmail]
-      );
-
-      // Return generic message to avoid account enumeration.
-      if (userResult.rows.length === 0) {
-        return { success: true, message: 'If your email exists, a reset link has been sent.' };
-      }
-
-      const user = userResult.rows[0];
-      const rawToken = crypto.randomBytes(32).toString('hex');
-      const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-      const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
-
-      await pool.query(
-        `UPDATE users
-         SET reset_password_token_hash = $1,
-             reset_password_expires_at = $2,
-             updated_at = NOW()
-         WHERE id = $3`,
-        [tokenHash, expiresAt, user.id]
-      );
-
-      const resetUrl = `${resetUrlBase}/reset-password.html?token=${encodeURIComponent(rawToken)}`;
-      const hasEmailCredentials = Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS);
-
-      if (hasEmailCredentials) {
-        await emailTransporter.sendMail({
-          from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
-          to: user.email,
-          subject: 'Takhlees Password Reset Request',
-          text: `Hello ${user.username},\n\nUse this link to reset your password (valid for 1 hour):\n${resetUrl}\n\nIf you did not request this, please ignore this email.`,
-          html: `<p>Hello ${user.username},</p><p>Use this link to reset your password (valid for 1 hour):</p><p><a href="${resetUrl}">${resetUrl}</a></p><p>If you did not request this, please ignore this email.</p>`
-        });
-      } else {
-        logger.warn('Password reset email not sent because EMAIL_USER/EMAIL_PASS are not configured', {
-          email: user.email,
-          resetUrl
-        });
-      }
-
-      return {
-        success: true,
-        message: 'If your email exists, a reset link has been sent.',
-        emailConfigured: hasEmailCredentials
-      };
-    } catch (error) {
-      logger.error('Request password reset error:', error);
-      return { success: false, error: 'Failed to process password reset request' };
-    }
-  }
-
-  async resetPassword(token, newPassword) {
-    try {
-      if (!token) {
-        return { success: false, error: 'Reset token is required' };
-      }
-
-      if (!this.isStrongPassword(newPassword)) {
-        return {
-          success: false,
-          error: 'Password must include upper, lower, number, special character and be at least 8 characters'
-        };
-      }
-
-      const tokenHash = crypto.createHash('sha256').update(String(token)).digest('hex');
-      const userResult = await pool.query(
-        `SELECT id, password
-         FROM users
-         WHERE reset_password_token_hash = $1
-           AND reset_password_expires_at > NOW()
-         LIMIT 1`,
-        [tokenHash]
-      );
-
-      if (userResult.rows.length === 0) {
-        return { success: false, error: 'Invalid or expired reset token' };
-      }
-
-      const user = userResult.rows[0];
-      const isSameAsCurrent = await bcrypt.compare(newPassword, user.password);
-      if (isSameAsCurrent) {
-        return { success: false, error: 'New password must be different from current password' };
-      }
-
-      const hashedPassword = await bcrypt.hash(newPassword, 10);
-      const updateResult = await pool.query(
-        `UPDATE users
-         SET password = $1,
-             reset_password_token_hash = NULL,
-             reset_password_expires_at = NULL,
-             updated_at = NOW()
-         WHERE id = $2
-           AND reset_password_token_hash = $3
-           AND reset_password_expires_at > NOW()
-           AND password = $4`,
-        [hashedPassword, user.id, tokenHash, user.password]
-      );
-
-      if (updateResult.rowCount === 0) {
-        return { success: false, error: 'Invalid or expired reset token' };
-      }
-
-      return { success: true, message: 'Password reset successful. You can now log in.' };
-    } catch (error) {
-      logger.error('Reset password error:', error);
-      return { success: false, error: 'Failed to reset password' };
     }
   }
 

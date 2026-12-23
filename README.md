@@ -19,7 +19,7 @@ for government services in Dubai.
 - **Session-based Authentication** - Secure login system
 - **OAuth 2.0 Support** - Google, Microsoft, GitHub integration
 - **Role-based Access Control** - User/Admin permissions
-- **Password Reset** - Email-based recovery flow
+- **Password Reset** - Administrators reset user passwords through user management
 - **CSRF Protection** - Token-based security
 
 ### Security (Enterprise Grade)
@@ -87,7 +87,6 @@ See the [website workflow diagrams](docs/website-workflow.md) for navigation, au
 
 - Node.js 24.x (24.15.0 or later)
 - PostgreSQL 12+
-- SMTP server (for email features)
 
 ### Installation
 
@@ -102,7 +101,7 @@ npm install
 # Create environment file
 cp .env.example .env
 
-# Edit .env with your database and SMTP settings
+# Edit .env with your database and session settings
 nano .env
 
 # Run database migrations
@@ -317,7 +316,6 @@ __tests__/
 - [ ] Enable PostgreSQL SSL (`PGSSLMODE=require`)
 - [ ] Configure firewall rules
 - [ ] Set strong `SESSION_SECRET`
-- [ ] Configure SMTP with TLS
 - [ ] Set up automated backups
 - [ ] Enable access logs review
 - [ ] Configure rate limiting thresholds
@@ -338,12 +336,6 @@ PGDATABASE=asset_management
 PORT=3000
 NODE_ENV=production
 SESSION_SECRET=your-super-secret-session-key
-
-# Email
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-app-password
 
 # OAuth (optional)
 GOOGLE_CLIENT_ID=...

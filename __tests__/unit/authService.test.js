@@ -58,24 +58,6 @@ describe('AuthService', () => {
     });
   });
 
-  describe('resetPassword', () => {
-    it.each([1, 0])('reports success only when it consumes the token (updated rows: %i)', async (rowCount) => {
-      pool.query = jest.fn()
-        .mockResolvedValueOnce({ rows: [{ id: 1, password: 'old-hash' }] })
-        .mockResolvedValueOnce({ rowCount });
-      bcrypt.compare.mockResolvedValue(false);
-      bcrypt.hash.mockResolvedValue('new-hash');
-
-      const result = await authService.resetPassword('test-token', 'StrongPassword1!');
-
-      expect(result.success).toBe(rowCount === 1);
-      expect(pool.query).toHaveBeenLastCalledWith(
-        expect.stringContaining('AND reset_password_token_hash = $3'),
-        ['new-hash', 1, pool.query.mock.calls[0][1][0], 'old-hash']
-      );
-    });
-  });
-
   describe('getAllUsers', () => {
     it('should return all users', async () => {
       const mockUsers = [
