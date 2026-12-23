@@ -414,4 +414,3 @@ Logs are stored in the project root:
 
 Built with ❤️ for government services in Dubai.
 
-Arsath Farvesh, Shahul
