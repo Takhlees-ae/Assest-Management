@@ -34,6 +34,12 @@ Do not deploy if this command fails.
 
 > *You may alternatively use full `PG*` set (`PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`).
 
+For an app and PostgreSQL in the same Railway environment, set the app's
+`PGHOST` to `${{Postgres.RAILWAY_PRIVATE_DOMAIN}}` and `PGPORT` to
+`${{Postgres.PGPORT}}` when using the `PG*` configuration. Keep the existing
+database name and credentials. These references assume the database service is
+named `Postgres`.
+
 ### Recommended (Production)
 
 | Variable | Example | Notes |
@@ -137,6 +143,9 @@ If deployment fails health or critical smoke checks:
 2. Restore previous env variables (if changed).
 3. Verify `GET /api/health` is green.
 4. Open incident note with root cause and corrective action.
+
+The baseline migrations can adopt pre-existing tables and reject automatic
+rollback. Use a verified database backup if a database restore is required.
 
 ---
 

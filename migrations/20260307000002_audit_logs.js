@@ -3,7 +3,9 @@
  * Tracks all changes to assets for compliance and history
  */
 
-exports.up = function(knex) {
+exports.up = async function(knex) {
+  if (await knex.schema.hasTable('audit_logs')) return;
+
   return knex.schema.createTable('audit_logs', table => {
     table.increments('id').primary();
     table.string('table_name', 100).notNullable();
@@ -27,6 +29,6 @@ exports.up = function(knex) {
   });
 };
 
-exports.down = function(knex) {
-  return knex.schema.dropTableIfExists('audit_logs');
+exports.down = function() {
+  throw new Error('This migration can adopt existing tables and cannot safely be rolled back');
 };

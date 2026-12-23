@@ -60,6 +60,8 @@ asset-management/
 
 ## 🏗️ Architecture
 
+See the [website workflow diagrams](docs/website-workflow.md) for navigation, authorization, and deployment.
+
 ### Modular MVC Pattern
 
 - **91% code reduction** - Server.js: 1,412 → 123 lines

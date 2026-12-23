@@ -3,7 +3,9 @@
  * Creates the case_details table for managing case information
  */
 
-exports.up = function(knex) {
+exports.up = async function(knex) {
+  if (await knex.schema.hasTable('case_details')) return;
+
   return knex.schema.createTable('case_details', table => {
     table.increments('id').primary();
     table.string('name', 255).notNullable();
@@ -23,6 +25,6 @@ exports.up = function(knex) {
   });
 };
 
-exports.down = function(knex) {
-  return knex.schema.dropTableIfExists('case_details');
+exports.down = function() {
+  throw new Error('This migration can adopt existing tables and cannot safely be rolled back');
 };
