@@ -46,14 +46,18 @@ exports.up = async function (knex) {
   }
 
   // Add extended profile fields to users table
-  const hasFirstName = await knex.schema.hasColumn('users', 'first_name');
-  if (!hasFirstName) {
-    await knex.schema.table('users', (t) => {
-      t.string('first_name', 100).nullable();
-      t.string('last_name', 100).nullable();
-      t.string('office_location', 150).nullable();
-      t.string('phone', 50).nullable();
-    });
+  const profileColumns = {
+    first_name: 100,
+    last_name: 100,
+    office_location: 150,
+    phone: 50
+  };
+  for (const [column, length] of Object.entries(profileColumns)) {
+    if (!(await knex.schema.hasColumn('users', column))) {
+      await knex.schema.table('users', (table) => {
+        table.string(column, length).nullable();
+      });
+    }
   }
 };
 
