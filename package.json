@@ -1,7 +1,7 @@
 {
   "name": "qr-asset-management",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
     "preflight": "node scripts/preflight.js",
     "preflight:strict": "node scripts/preflight.js --strict",
@@ -19,7 +19,7 @@
     "migrate:status": "knex migrate:currentVersion"
   },
   "engines": {
-    "node": "18.x"
+    "node": "^24.15.0"
   },
   "keywords": [],
   "author": "",
@@ -40,7 +40,7 @@
     "express-validator": "^7.0.1",
     "helmet": "^8.1.0",
     "knex": "^3.1.0",
-    "nodemailer": "^7.0.7",
+    "nodemailer": "^11.1.0",
     "passport": "^0.7.0",
     "passport-github2": "^0.1.12",
     "passport-google-oauth20": "^2.0.0",
@@ -57,7 +57,15 @@
   "devDependencies": {
     "@types/jest": "^30.0.0",
     "jest": "^30.2.0",
-    "markdownlint-cli": "^0.48.0",
+    "markdownlint-cli": "^0.50.1",
     "supertest": "^7.2.2"
+  },
+  "overrides": {
+    "csurf": {
+      "cookie": "^0.7.2"
+    },
+    "express": {
+      "qs": "^6.17.2"
+    }
   }
 }

@@ -294,15 +294,22 @@ class AuthService {
       }
 
       const hashedPassword = await bcrypt.hash(newPassword, 10);
-      await pool.query(
+      const updateResult = await pool.query(
         `UPDATE users
          SET password = $1,
              reset_password_token_hash = NULL,
              reset_password_expires_at = NULL,
              updated_at = NOW()
-         WHERE id = $2`,
-        [hashedPassword, user.id]
+         WHERE id = $2
+           AND reset_password_token_hash = $3
+           AND reset_password_expires_at > NOW()
+           AND password = $4`,
+        [hashedPassword, user.id, tokenHash, user.password]
       );
+
+      if (updateResult.rowCount === 0) {
+        return { success: false, error: 'Invalid or expired reset token' };
+      }
 
       return { success: true, message: 'Password reset successful. You can now log in.' };
     } catch (error) {

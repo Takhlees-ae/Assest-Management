@@ -348,20 +348,14 @@ app.use(errorHandler);
 
 // ===== RUN MIGRATIONS =====
 async function runMigrations() {
-  let migrationKnex = null;
+  const configurations = require('./knexfile');
+  const migrationKnex = require('knex')(configurations[isProduction ? 'production' : 'development']);
   try {
-    migrationKnex = require('knex')(require('./knexfile'));
-    logger.info('🔄 Running database migrations...');
-    const migrationsRun = await migrationKnex.migrate.latest();
-    logger.info(`✅ Migrations completed. Files run: ${migrationsRun[1] ? migrationsRun[1].length : 0}`, { files: migrationsRun[1] || [] });
+    logger.info('Running database migrations');
+    const [, files] = await migrationKnex.migrate.latest();
+    logger.info('Database migrations completed', { files });
+  } finally {
     await migrationKnex.destroy();
-  } catch (err) {
-    logger.error('Migration error:', {
-      message: err.message,
-      code: err.code,
-      detail: err.detail
-    });
-    // Don't exit - allow app to start anyway (in case migrations are optional)
   }
 }
 
@@ -376,7 +370,10 @@ if (process.env.NODE_ENV !== 'test') {
       logger.info(`🌐 Server bound to 0.0.0.0:${PORT}`);
       logger.info(`✅ Modular architecture loaded`);
     });
-  })();
+  })().catch((error) => {
+    console.error('Server startup failed:', error.message);
+    process.exit(1);
+  });
 
   // ===== GRACEFUL SHUTDOWN =====
   process.on('SIGTERM', () => {

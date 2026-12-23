@@ -60,7 +60,7 @@ If OAuth variables are not configured, do not expose OAuth login buttons in prod
 ## 3) Railway Configuration Expectations
 
 - Build/runtime:
-  - `nixpacks.toml` pins Node 18 (`nodejs_18`)
+  - `nixpacks.toml` pins Node 24 (`nodejs_24`)
   - Start command: `node server.js`
 - Process type:
   - `Procfile` uses `web: node server.js`

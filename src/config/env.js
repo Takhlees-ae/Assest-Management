@@ -75,5 +75,6 @@ function validateEnvironment() {
 
 module.exports = {
   validateEnvironment,
+  normalizeLegacyEnvironmentVariables,
   isProductionEnvironment
 };

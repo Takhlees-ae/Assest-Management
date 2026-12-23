@@ -69,7 +69,7 @@ asset-management/
 
 ### Technology Stack
 
-- **Runtime**: Node.js 18.x
+- **Runtime**: Node.js 24.x (24.15.0 or later)
 - **Framework**: Express.js 4.21.2
 - **Database**: PostgreSQL (pg 8.16.3)
 - **Authentication**: Passport.js 0.7.0
@@ -83,7 +83,7 @@ asset-management/
 
 ### Prerequisites
 
-- Node.js 18.x or higher
+- Node.js 24.x (24.15.0 or later)
 - PostgreSQL 12+
 - SMTP server (for email features)
 
@@ -413,4 +413,3 @@ Logs are stored in the project root:
 ---
 
 Built with ❤️ for government services in Dubai.
-
