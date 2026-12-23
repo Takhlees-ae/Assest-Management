@@ -60,6 +60,8 @@ const errorHandler = (err, req, res, next) => {
     stack: err.stack
   });
 
+  if (res.headersSent) return next(err);
+
   const responseError = status >= 500 && isProduction
     ? 'Internal server error'
     : (err.message || 'Internal server error');

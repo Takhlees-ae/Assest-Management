@@ -41,13 +41,8 @@ function sanitizeObject(value) {
 }
 
 const redactSensitiveData = winston.format((info) => {
-  const sanitized = sanitizeObject(info);
-
-  if (sanitized.message) {
-    sanitized.message = sanitizeString(sanitized.message);
-  }
-
-  return sanitized;
+  // Keep Winston's symbol metadata, including the level used by transports.
+  return Object.assign(info, sanitizeObject(info));
 });
 
 // Logging configuration
@@ -92,7 +87,7 @@ if (shouldLogToFiles) {
 transports.push(
   new winston.transports.Console({
     format: isProduction
-      ? logFormat
+      ? undefined
       : winston.format.combine(
           winston.format.colorize(),
           winston.format.simple()
